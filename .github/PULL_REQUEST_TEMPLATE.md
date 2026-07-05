@@ -14,146 +14,132 @@ For English contributors: please fill in English. All fields marked (EN) accept 
 
 ## Background And Problem
 
-请描述当前问题、影响范围与触发场景。  
+请描述当前问题、影响范围与触发场景。
 *(EN) Describe the problem, its impact, and what triggers it.*
 
 ## Scope Of Change
 
-请列出本 PR 修改的模块和文件范围。  
-*(EN) List the modules and files changed in this PR.*
+请按当前 PR 的真实受影响改动面，完整列出变更范围（不得遗漏文件名）：
 
-> 注意：请按实际 `git diff` 全量列出文件范围（建议注明文件总数），避免遗漏文档/后端/API/前端文件导致描述不一致。
-
-> 若本 PR 修改了 `.github/PULL_REQUEST_TEMPLATE.md`、`.github/copilot-instructions.md`、`AGENTS.md`、`.github/instructions/*` 或 `.claude/skills/**` 等协作与治理文件，请补充“变更原因 + 影响面 + 回滚方式（默认 revert）”到 Summary / Compatibility / Rollback，避免 Scope 与描述不一致。
-
-> 建议先执行并粘贴以下命令输出，避免与实际 diff 不一致：
-
+- 请先执行以下脚本（可复制）并在正文贴出完整输出（禁止只贴命令）：
 ```bash
-BASE_REF=$(git merge-base HEAD origin/main)
-git diff --stat "$BASE_REF"..HEAD
-git diff --name-only "$BASE_REF"..HEAD
+BASE=$(git merge-base origin/main HEAD)
+echo "CURRENT_HEAD=$(git rev-parse HEAD)"
+echo "CURRENT_BASE=$BASE"
+echo "FILES_CHANGED=$(git diff --name-only --diff-filter=ACMRDTUXB \"$BASE\" HEAD | wc -l)"
+git diff --stat "$BASE" HEAD
+git diff --numstat "$BASE" HEAD
+git diff --name-only --diff-filter=ACMRDTUXB "$BASE" HEAD
 ```
 
-- 文件总数 / 变更行数（建议粘贴 `git diff --stat "$BASE_REF"..HEAD`）：
-- 文件清单（按实际 diff 全量，逐项列出）：
-- 文档更新文件（`docs/*`）：
+请在正文按输出结果顺序原样贴出，不得截断、不得复用旧值；若有追加 commit，需重复重算并覆盖旧数据。
+处理已有 PR 的 review 反馈时，修改本模板不会自动更新已打开 PR 的正文；必须同步编辑 PR 描述中的 Scope、文件清单、Head、验证结果和兼容性说明。
+
+请直接粘贴上述命令输出，不得截断。若 PR 在提交周期内有新增 commit，提交说明前必须重算并覆盖旧值（禁止沿用历史头信息）。
+请按受影响改动面说明本次影响范围（如 backend/web/api/docs/治理资产等），包含 governance 文件时请同步解释变更动机与影响面。
+
+请在正文中同步写出本 PR 的当前 Head（如 `Current HEAD: <hash>`）。
+若本 PR 有新 commit，请确认正文中仅保留该 commit 对应的 Head 并标注：`本段已重算（本次提交）。`
+
+若本 PR 包含 `.github/**`、`AGENTS.md`、`CLAUDE.md`、`.github/instructions/**`、`.claude/skills/**` 等协作与治理文件，请补充“变更原因 + 影响面 + 回滚方式（默认 revert）”。
+并补充该类文件的治理资产验证命令与结果（至少包含 `python scripts/check_ai_assets.py` 的结果）。
+
+## EXTRACT_PROMPT Change
+
+若本 PR 修改了 `src/services/image_stock_extractor.py` 的 `EXTRACT_PROMPT`，请在下方贴出本次 PR 最新完整 prompt。
+
+- 变更前：
+- 变更后：
 
 ## Issue Link
 
-必须填写以下之一 / Fill in one of:
+必须填写以下之一：
 - `Fixes #<issue_number>`
 - `Refs #<issue_number>`
-- 无 Issue 时说明原因与验收标准 / If no issue, explain the motivation and acceptance criteria
-
-## Verification Commands And Results
-
-请填写你实际执行过的命令和关键结果（不要只写"已测试"）。  
-*(EN) Paste the commands you actually ran and their key output (don't just write "tested"):*
-
-```bash
-# example
-./scripts/ci_gate.sh
-python -m pytest -m "not network"
-```
-
-> `Full-suite note` 必须与当次 PR 的当前 Head CI 结果保持一致；若本地复现存在环境相关失败，请明确标注“本地环境差异”并给出 GitHub CI 的结论与链接。  
-> 请避免保留与本 PR 无关的历史失败措辞，按本次实际结果填报。
-> 如历史描述中仍保留 `./scripts/ci_gate.sh` 失败记录，请先改为当前 Head CI 状态或说明与 Head CI 的差异来源。
-> 若 `Full-suite note` 与当前 Head CI 不一致，PR 文本不完整，请先更新 PR 描述后再提交。
-
-- 请在下面按实际结果填写并与 `Full-suite note` 保持一致（任一未填视为信息缺失）：
-  - ai-governance：`pass` / `fail`，附链接
-  - backend-gate：`pass` / `fail`，附链接
-  - docker-build：`pass` / `fail`，附链接
-  - web-gate：`pass` / `fail`，附链接
-  - 若本 PR 修改 `.github/PULL_REQUEST_TEMPLATE.md` 等流程模板协作文件，请先说明变更必要性、影响边界，并明确回滚方式（默认 `revert this PR`）；否则请在下一版中拆为单独 chore PR。
-
-关键输出/结论 / Key output & conclusion:
-
-- 【必填】当前 Head CI：`ai-governance:pass / backend-gate:pass / docker-build:pass / web-gate:pass`（按实际结果替换）并附对应链接。  
-- 若需保留本地失败现象，请在同段写明“本地环境差异 + 当前 CI 通过/失败结果 + CI 链接”。  
-- 若全部通过，需补充一句：`当前状态：全部通过（pass）`，并明确 Head CI 全部为 pass。  
-
-- 建议将本行直接粘贴到 PR 描述正文首段：`当前 Head CI：ai-governance:pass / backend-gate:pass / docker-build:pass / web-gate:pass`（仅示例，按实际结果替换）。
-
-> 若上述核验项与 PR 文本冲突，建议先更新 PR 描述再提交，避免审查因状态不一致被阻塞。
+- 无 Issue 时说明原因与验收标准。
 
 ## Visual Evidence (if applicable)
 
-【必填】若本 PR 修改报告格式、报告渲染效果或 Web UI 界面，请在此处附受影响报告 / 页面截图；涉及前后差异时，优先附前后对比。Issue / PR 过程截图、审查截图、一次性验收截图和临时可视证据请放在 PR 描述、PR 评论、GitHub 附件、Actions artifact 或外部可访问链接中，不要作为仓库文件合入。
-*(EN) If this PR changes report formatting, report rendering, or Web UI, attach screenshots of the affected report/page here; before/after screenshots are preferred when relevant. Issue/PR process screenshots, review screenshots, one-off acceptance screenshots, and temporary visual evidence should be linked from the PR body/comments, GitHub attachments, Actions artifacts, or external accessible evidence; do not commit them as repository files.)*
+若涉及报告格式、报告渲染效果或 Web UI，请在此处附受影响页面截图；前后对比优先。
 
-> 如截图无法获取，请在“原因”中明确写明替代证据（如 Playwright/e2e 产物路径、审查链接）及其可追溯命令，不得留空。涉及 Web 设置/报告渲染变更时，需确保截图或替代证据明确指向变更项。
->
-> 若本 PR 修改 Web UI，建议至少补一条可复现路径，例如（优先 settings page）：
->
-> - Playwright 截图产物：`apps/dsa-web/e2e/smoke.spec.ts`（`cd apps/dsa-web && npx playwright test e2e/smoke.spec.ts --grep "settings page renders title and save actions after login"`）
-> - 审查证据链接：可直接使用 Actions 产物、GitHub 评论附件或外部可访问链接。
+- 受影响页面需与 PR 内容一致（按改动面选择，不限定特定页面）：
+  - 仅 backend-only 或 docs-only PR 可不附 UI 截图，并在此处注明原因。
+  - 修改了报告/页面展示时，至少附 1 张桌面端截图，移动端截图按实际可复现情况补充。
 
-> 替代证据模板（设置页变更建议）：
-> - 命令：`cd apps/dsa-web && npx playwright test e2e/smoke.spec.ts --grep "settings page"`
-> - 产物路径：`apps/dsa-web/test-results/**/smoke-settings-page-*.png`
-> - 说明：截图中应可见本次修改的系统设置项（字段、标签、帮助文案）
+截图提交要求（必填）：
 
-- 截图链接 / Screenshot links（Web UI/报告改动项必填，未提供请在下方“不适用原因”给出替代证据）：
-- settings 页建议命名：`smoke-settings-page-zh` / `smoke-settings-page-en`
-- 前后对比 / Before & After（如有）：
-- settings 字段变更说明：截图或产物应明确包含 `MARKET_REVIEW_REGION` 字段与帮助文案区块（中文/英文）。
-- 不适用原因 / Reason if not applicable（若未附截图，此项务必填写，且包含可复现证据与命令）：
-  - Playwright 命令（无截图时）：`cd apps/dsa-web && npx playwright test e2e/smoke.spec.ts --grep "settings page"`
-  - 产物路径（无截图时）：`apps/dsa-web/test-results/**/smoke-settings-page-*.png`
-  - 说明：截图（或产物）必须可见本次修改的设置字段文案与帮助信息。
+- 截图来源（请选择其一并补齐链接）：
+  - Playwright 脚本产物（`apps/dsa-web/test-results/**/*.png`）
+  - CI Artifact 链接（含截图路径与重放/查看说明）
+  - 本地可复现命令（含截图输出路径）
+- 复现截图命令（至少给出一种）：
+  - `cd apps/dsa-web && npx playwright test ...`（按实际可复现实验脚本填写）
+  - 或在有后端/登录凭证情况下运行 `npm run test:smoke` 并说明截图来源。
 
-> 若本 PR 修改 Web 设置字段（字段、文案或帮助文案），截图或替代证据必须可定位到对应设置项区域并可追溯至变更项；该项为必填。
+- 截图链接（或外部可访问证据）：
+- 产物路径（示例）：`apps/dsa-web/test-results/**/*.png`
+- 复现命令（示例）：
+  - `cd apps/dsa-web && npx playwright test e2e/smoke.spec.ts --grep "settings page"`
+- 无法截图时需写明原因与可复现替代证据。
+  - 若涉及受影响页面，请覆盖对应报告页/列表页/设置页关键状态视图（按实际触达面选择）；
+  - 不可用真实历史报告时，请补充可复用的 mock 页（含 mock 数据）或 Actions artifact 链接，并在 PR 评论中给出复现步骤与截图入口。
+  - 若采用 mock 页面，需说明复现起始环境（命令 + 产物路径）并确认至少可复现出 1 张桌面端截图。
+  - 修改了报告页/AI 建议页/市场结构展示时，至少附 1 张包含新增卡片（如 `MarketStructureCard`）可见区域的桌面截图；如使用 mock 页面，请说明 mock 的触发条件与参数。
 
-> 若本 PR 修改 Web UI 或报告展示且无法获取截图，原因栏必须给出可复现替代证据（例如 Playwright 截图产物路径 + 命令），且不得留空。
+## Verification Commands And Results
+
+请填写你实际执行过的命令和关键结果（不要只写“已测试”）。
+
+- ai-governance：pass / fail（链接）
+- backend-gate：pass / fail（链接）
+- docker-build：pass / fail（链接）
+- web-gate：pass / fail（链接）
+- check-ai-assets：pass / fail（命令：`python scripts/check_ai_assets.py`，建议附输出/日志）
+
+- Head/CI 结果（建议粘贴一行）：`当前 Head CI：ai-governance:..., backend-gate:..., docker-build:..., web-gate:...`
 
 ## Compatibility And Risk
 
-请说明兼容性影响、潜在风险（如无请写 `None`）。  
-*(EN) Describe compatibility impact and potential risks (write `None` if not applicable).*
+请说明兼容性影响、潜在风险（如无请写 `None`）。
 
-- 若本 PR 修改第三方模型 / API 的兼容语义、请求参数、路由前缀或 provider fallback，请提供**官方来源链接或公告**，并说明这是长期约束、当前运行时约束还是临时兼容处理。  
-  请在下方补充所影响外部 API/服务、回归范围与回退方式。  
-  *(EN) If this PR changes third-party model/API compatibility, request parameters, routing prefixes, or provider fallback behavior, include an **official source link or announcement** and clarify whether the rule is permanent, runtime-specific, or a temporary compatibility workaround.)*
-- 若本 PR 未触及第三方模型/API、provider/model/base URL 或运行时配置保存/清理/迁移逻辑，请在此段直接按以下文案确认（无须再次展开）：  
-  `本 PR 未变更 provider/model/base URL、运行时配置清理迁移语义；历史配置保持不变；回滚方式为 revert 本提交。`
-- 若本 PR 修改 `.github/PULL_REQUEST_TEMPLATE.md` / PR 流程模板类文件，请在此明确：仅影响协作流程与模板维护，不改 runtime 行为；回退方式为 revert；并补充是否影响自动化提交流程。  
-  *(EN) If this PR changes `.github/PULL_REQUEST_TEMPLATE.md` or other PR workflow files, state that it only affects contribution governance templates (no runtime behavior), provide rollback by revert, and note any CI/checklist impact.)*
-- 若本 PR 依赖特定运行时 / 锁定依赖窗口（例如 LiteLLM 版本范围、OpenAI-compatible 路由、YAML alias 行为），请写明当前验证过的兼容范围与覆盖路径。  
-  *(EN) If this PR depends on a specific runtime or pinned dependency window (for example a LiteLLM version range, OpenAI-compatible routing, or YAML alias behavior), state the compatibility window you verified and which code paths were covered.)*
-- 若本 PR 触及运行时配置保存、清理、迁移或回填逻辑，请明确说明旧配置是否会被自动改写、清空、迁移或保持不变，以及用户如何恢复原行为。  
-  *(EN) If this PR touches runtime config save/cleanup/migration/backfill logic, explicitly describe whether existing config is rewritten, cleared, migrated, or left intact, and how users can restore the previous behavior.)*
-- 若本 PR **未触及** provider/model/base URL 或运行时配置保存/清理/迁移逻辑（本条仅作为声明），请明确写：`本 PR 未变更 provider/model/base URL、运行时配置清理迁移语义；历史配置保持不变；回滚方式为 revert 本提交。`
+  - 是否触及运行时配置、路由或迁移语义：是 / 否
+  - 是否触及 provider/model/base URL 相关语义：是 / 否
+  - 若是，必须逐条说明（建议按“文件 | 命中文本 | false-positive 依据 | 运行时影响 | 回滚与验证”逐条提交）：
+    - 命中来源（文件与关键词/扫描项）
+    - 是否为 false positive（是 / 否）
+    - 旧行为是否有静默清理或迁移语义影响（有 / 无）
+    - 回滚方案与验证依据
+    - 建议按以下格式逐项填写并完整列出 1 行/文件（不满足请直接写 `N/A`）：
+      - ```
+        | 文件 | 命中文本 | false-positive 依据 | 运行时影响 | 回滚与验证 |
+        | --- | --- | --- | --- | --- |
+        | api/v1/endpoints/analysis.py | provider/model/base_url | False-positive（文档说明） | 无 | 回归原有配置链路 |
+        | docs/... | model_used | False-positive（展示字段） | 无 | revert 即可恢复 |
+        ```
+    - 常见 false-positive 命中样例（仅作参考，可直接替换）：
+      - `.github/PULL_REQUEST_TEMPLATE.md`（PR 模板或说明文案）
+      - `docs/architecture/api_spec.json`（文档级 API 示例地址）
+      - `docs/full-guide*.md`（配置说明与展示文档）
+      - `.env` / `.env.example` 若不在本 PR diff 中，请明确写出扫描命中来自其他文本线索，并附 `git diff --name-only <base> HEAD -- .env .env.example` 为空的核验依据
+      - `api_spec`、测试 mock、历史展示字段的快照/元数据定义
+    - 若同一语句出现在模板、文档、测试、mock 或展示字段中，请在表中明确写明 `false-positive`，并说明为何不触发运行时迁移或 provider/model/base URL 加载链路。
+  - 请确认命中源是否属于以下非运行时改动：仅模板文本、注释、测试、文档、单测 mock；若是 false positive 请在下方逐条列明“文件-命中文本-判定依据”。
+    - 常见非运行时命中示例：`api_spec.json` 中服务器 URL 示例、文档中的配置说明、PR/治理模板描述、测试 mock/fixture、报告展示字段说明。
+  - 若存在运行时影响或兼容风险，请同步列出“旧配置迁移路径（含回退步骤）”与验证依据（例如回归测试、CI 结果或本地复现命令）。
+  - 若仅为展示字段（如历史快照元数据）改动，请在此明确写明：历史展示字段不影响运行时调用路径、持久化清理与迁移。
 
 ## Rollback Plan
 
-请至少写一句可执行的回滚方案（必填）。  
-*(EN) Provide at least one actionable rollback step (required).*
+请写一条可执行的回滚方案（必填）。
 
-- 如果是兼容性修复，默认应写出**最小回滚方式**（例如 `revert this PR`），并说明是否需要额外回滚配置或数据迁移。  
-  *(EN) For compatibility fixes, include the **minimal rollback path** (for example `revert this PR`) and whether any additional config or data rollback is required.)*
-
-## EXTRACT_PROMPT Change (if applicable)
-
-若本 PR 修改了 `src/services/image_stock_extractor.py` 中的 `EXTRACT_PROMPT`，请在此处粘贴完整变更后的 prompt。  
-*If this PR changes `EXTRACT_PROMPT` in `src/services/image_stock_extractor.py`, paste the full updated prompt here:*
-
-<details>
-<summary>展开 / Expand: Full EXTRACT_PROMPT</summary>
-
-```
-(paste full prompt here)
-```
-
-</details>
+- 默认可回退方案：`revert this PR`，并说明是否需要外部配置回填。
 
 ## Checklist
 
 - [ ] 本 PR 有明确动机和业务价值 / This PR has a clear motivation and value
 - [ ] 已提供可复现的验证命令与结果 / Reproducible verification commands and results are included
 - [ ] 已评估兼容性与风险 / Compatibility and risk have been assessed
+- [ ] 若触及 provider/model/base URL 或运行时配置迁移扫描项，已逐条说明命中来源、是否 false positive、静默清理/回退路径与验证依据
 - [ ] 已提供回滚方案 / A rollback plan is provided
-- [ ] 若修改报告格式或 Web UI 界面，已在 PR 描述/评论附受影响报告 / 页面截图，且未把一次性验收截图作为仓库文件合入 / If report formatting or Web UI changed, affected report/page screenshots are linked in the PR body/comments and one-off acceptance screenshots are not committed as repository files
-- [ ] 若本 PR 修改 Web 设置字段（字段、文案或帮助文本），请补充设置页截图；无法截图时需提供替代可视证据（命令 + 产物路径），并指向对应变更项 / If Web settings fields changed (labels or help text), screenshots of the settings page are required; if unavailable, provide alternative visual evidence with command + artifact path that points to the changed item.
-- [ ] 若涉及用户可见变更，已同步更新相关文档与 `docs/CHANGELOG.md`；`README.md` 仅在首页级信息变化时更新，细节优先写入 `docs/*.md` / If user-visible changes are included, relevant docs and `docs/CHANGELOG.md` are updated; `README.md` is updated only for homepage-level changes, with details kept in `docs/*.md`
+- [ ] 若修改报告格式或 Web UI 界面，已在 PR 正文/评论附受影响页面截图，不提交一次性截图文件到仓库 / If report formatting or Web UI changed, attach screenshots in PR body/comments and do not commit one-off screenshots in the repo
+- [ ] 若涉及用户可见变更，已同步更新相关文档与 `docs/CHANGELOG.md`；`README.md` 仅用于首页级信息变化，细节优先写入 `docs/*.md` / If user-visible changes are included, relevant docs and `docs/CHANGELOG.md` are updated
