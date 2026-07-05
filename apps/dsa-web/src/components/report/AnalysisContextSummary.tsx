@@ -68,8 +68,12 @@ const TEXT = {
     title: '输入数据块',
     counts: '状态计数',
     source: '来源',
+    sourceUnavailable: '未记录输入来源',
     warnings: '告警',
     missingReasons: '缺失原因',
+    diagnosticCodes: '诊断码',
+    action: '处理',
+    scope: '范围',
     inputScope: '本次分析输入',
     evidenceScope: '仅代表进入本次 LLM 的输入，不等同于数据源运行成功',
     qualityScore: '质量分',
@@ -98,8 +102,12 @@ const TEXT = {
     title: 'Input Blocks',
     counts: 'Status Counts',
     source: 'Source',
+    sourceUnavailable: 'Input source not recorded',
     warnings: 'Warnings',
     missingReasons: 'Missing Reasons',
+    diagnosticCodes: 'Diagnostic Codes',
+    action: 'Action',
+    scope: 'Scope',
     inputScope: 'Analysis Input',
     evidenceScope: 'Shows inputs included in this LLM run, not provider run success',
     qualityScore: 'Quality',
@@ -128,8 +136,12 @@ const TEXT = {
     title: '입력 데이터 블록',
     counts: '상태 카운트',
     source: '출처',
+    sourceUnavailable: '입력 출처 기록 없음',
     warnings: '경고',
     missingReasons: '누락 사유',
+    diagnosticCodes: '진단 코드',
+    action: '조치',
+    scope: '범위',
     inputScope: '이번 분석 입력',
     evidenceScope: '이번 LLM 입력에 포함된 항목만 표시하며, 데이터 소스 실행 성공과는 다릅니다',
     qualityScore: '품질 점수',
@@ -157,35 +169,86 @@ const TEXT = {
 
 const MISSING_REASON_LABELS: Record<ReportLanguage, Record<string, string>> = {
   zh: {
-    daily_bars_missing: '未进入分析输入',
-    news_context_missing: '未进入分析输入',
-    realtime_quote_missing: '未进入分析输入',
-    trend_result_missing: '未进入分析输入',
-    fundamental_context_missing: '未进入分析输入',
-    chip_distribution_missing: '未进入分析输入',
-    today_missing: '今日数据未进入分析输入',
-    yesterday_missing: '昨日数据未进入分析输入',
+    daily_bars_missing: '日线未进入本次分析输入',
+    news_context_missing: '新闻未进入本次分析输入',
+    realtime_quote_missing: '实时行情未进入本次分析输入',
+    trend_result_missing: '技术分析结果未进入本次分析输入',
+    fundamental_context_missing: '基本面未进入本次分析输入',
+    fundamental_pipeline_failed: '基本面抓取失败',
+    chip_distribution_missing: '筹码数据未进入本次分析输入',
+    today_missing: '今日数据未进入本次分析输入',
+    yesterday_missing: '昨日数据未进入本次分析输入',
   },
   en: {
-    daily_bars_missing: 'Not included in analysis input',
-    news_context_missing: 'Not included in analysis input',
-    realtime_quote_missing: 'Not included in analysis input',
-    trend_result_missing: 'Not included in analysis input',
-    fundamental_context_missing: 'Not included in analysis input',
-    chip_distribution_missing: 'Not included in analysis input',
-    today_missing: 'Today data not included in analysis input',
-    yesterday_missing: 'Yesterday data not included in analysis input',
+    daily_bars_missing: 'Daily bars were not included in this LLM input',
+    news_context_missing: 'News was not included in this LLM input',
+    realtime_quote_missing: 'Real-time quote was not included in this LLM input',
+    trend_result_missing: 'Technical analysis result was not included in this LLM input',
+    fundamental_context_missing: 'Fundamentals were not included in this LLM input',
+    fundamental_pipeline_failed: 'Fundamental fetch failed',
+    chip_distribution_missing: 'Chip distribution was not included in this LLM input',
+    today_missing: 'Today data was not included in this LLM input',
+    yesterday_missing: 'Yesterday data was not included in this LLM input',
   },
   ko: {
-    daily_bars_missing: '분석 입력에 포함되지 않음',
-    news_context_missing: '분석 입력에 포함되지 않음',
-    realtime_quote_missing: '분석 입력에 포함되지 않음',
-    trend_result_missing: '분석 입력에 포함되지 않음',
-    fundamental_context_missing: '분석 입력에 포함되지 않음',
-    chip_distribution_missing: '분석 입력에 포함되지 않음',
-    today_missing: '당일 데이터가 분석 입력에 포함되지 않음',
-    yesterday_missing: '전일 데이터가 분석 입력에 포함되지 않음',
+    daily_bars_missing: '일봉이 이번 LLM 입력에 포함되지 않았습니다',
+    news_context_missing: '뉴스가 이번 LLM 입력에 포함되지 않았습니다',
+    realtime_quote_missing: '실시간 시세가 이번 LLM 입력에 포함되지 않았습니다',
+    trend_result_missing: '기술 분석 결과가 이번 LLM 입력에 포함되지 않았습니다',
+    fundamental_context_missing: '펀더멘털이 이번 LLM 입력에 포함되지 않았습니다',
+    fundamental_pipeline_failed: '펀더멘털 수집에 실패했습니다',
+    chip_distribution_missing: '매물대 데이터가 이번 LLM 입력에 포함되지 않았습니다',
+    today_missing: '당일 데이터가 이번 LLM 입력에 포함되지 않았습니다',
+    yesterday_missing: '전일 데이터가 이번 LLM 입력에 포함되지 않았습니다',
   },
+};
+
+const MISSING_REASON_ACTIONS: Record<ReportLanguage, Record<string, string>> = {
+  zh: {
+    daily_bars_missing: '检查日线数据源/网络/限流后重跑',
+    news_context_missing: '检查搜索配置/网络/限流后重跑',
+    realtime_quote_missing: '检查行情数据源/网络/限流后重跑',
+    trend_result_missing: '检查日线完整性后重跑',
+    fundamental_context_missing: '检查基本面数据源/网络/限流后重跑',
+    fundamental_pipeline_failed: '检查 provider 配置/网络/限流后重跑',
+    chip_distribution_missing: '确认市场或标的支持筹码数据',
+    today_missing: '结合实时行情复核后重跑',
+    yesterday_missing: '等待日线数据源更新后重跑',
+  },
+  en: {
+    daily_bars_missing: 'Check daily source/network/rate limits and rerun',
+    news_context_missing: 'Check search config/network/rate limits and rerun',
+    realtime_quote_missing: 'Check quote source/network/rate limits and rerun',
+    trend_result_missing: 'Check daily bar completeness and rerun',
+    fundamental_context_missing: 'Check fundamental source/network/rate limits and rerun',
+    fundamental_pipeline_failed: 'Check provider config/network/rate limits and rerun',
+    chip_distribution_missing: 'Confirm chip data supports this market or symbol',
+    today_missing: 'Cross-check real-time quotes and rerun',
+    yesterday_missing: 'Wait for daily source update and rerun',
+  },
+  ko: {
+    daily_bars_missing: '일봉 소스/네트워크/제한 확인 후 재실행',
+    news_context_missing: '검색 설정/네트워크/제한 확인 후 재실행',
+    realtime_quote_missing: '시세 소스/네트워크/제한 확인 후 재실행',
+    trend_result_missing: '일봉 완전성 확인 후 재실행',
+    fundamental_context_missing: '펀더멘털 소스/네트워크/제한 확인 후 재실행',
+    fundamental_pipeline_failed: 'provider 설정/네트워크/제한 확인 후 재실행',
+    chip_distribution_missing: '시장 또는 종목의 매물대 지원 여부 확인',
+    today_missing: '실시간 시세와 대조 후 재실행',
+    yesterday_missing: '일봉 소스 갱신 후 재실행',
+  },
+};
+
+const NEWS_SUPPLEMENTAL_SCOPE_LABELS: Record<ReportLanguage, string> = {
+  zh: '相关资讯来自报告页补充/历史',
+  en: 'Related news is supplemental/history',
+  ko: '관련 뉴스는 보충/이력 출처',
+};
+
+const UNKNOWN_MISSING_REASON_LABELS: Record<ReportLanguage, string> = {
+  zh: '未记录明确缺失原因',
+  en: 'Missing reason was not recorded',
+  ko: '명확한 누락 사유 기록 없음',
 };
 
 const STATUS_ORDER: AnalysisContextPackBlockStatus[] = [
@@ -233,9 +296,37 @@ const formatLimitation = (
   return language === 'zh' ? `${label}：${statusLabel}` : `${label}: ${statusLabel}`;
 };
 
-const formatMissingReason = (reason: string, language: ReportLanguage): string => {
+const getMissingReasonSummary = (
+  reason: string,
+  language: ReportLanguage,
+): string => {
   const label = MISSING_REASON_LABELS[language][reason];
-  return label ? `${label} (${reason})` : reason;
+  return label || UNKNOWN_MISSING_REASON_LABELS[language];
+};
+
+const getMissingReasonChips = (
+  block: AnalysisContextPackOverview['blocks'][number],
+  overview: AnalysisContextPackOverview,
+  language: ReportLanguage,
+  text: (typeof TEXT)[ReportLanguage],
+): string[] => {
+  const chips = (block.missingReasons || []).flatMap((reason) => {
+    const action = MISSING_REASON_ACTIONS[language][reason];
+    return [
+      `${text.diagnosticCodes}: ${reason}`,
+      action ? `${text.action}: ${action}` : null,
+    ];
+  }).filter((chip): chip is string => Boolean(chip));
+
+  if (
+    block.key === 'news'
+    && block.missingReasons?.includes('news_context_missing')
+    && (overview.metadata?.newsResultCount || 0) > 0
+  ) {
+    chips.push(`${text.scope}: ${NEWS_SUPPLEMENTAL_SCOPE_LABELS[language]}`);
+  }
+
+  return Array.from(new Set(chips));
 };
 
 export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
@@ -373,6 +464,9 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
           <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {overview.blocks.map((block) => {
               const style = STATUS_STYLE[block.status] || STATUS_STYLE.missing;
+              const missingReasonChips = block.missingReasons?.length
+                ? getMissingReasonChips(block, overview, reportLanguage, text)
+                : [];
               return (
                 <div key={block.key} className="home-subpanel p-3">
                   <div className="flex items-start justify-between gap-3">
@@ -381,6 +475,10 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
                       {block.source ? (
                         <p className="mt-1 truncate text-xs text-secondary-text">
                           {text.source}: {block.source}
+                        </p>
+                      ) : block.status !== 'available' ? (
+                        <p className="mt-1 truncate text-xs text-secondary-text">
+                          {text.source}: {text.sourceUnavailable}
                         </p>
                       ) : null}
                     </div>
@@ -398,9 +496,18 @@ export const AnalysisContextSummary: React.FC<AnalysisContextSummaryProps> = ({
                   {block.missingReasons?.length ? (
                     <p className="mt-2 text-xs leading-5 text-muted-text">
                       {text.missingReasons}: {block.missingReasons
-                        .map((reason) => formatMissingReason(reason, reportLanguage))
+                        .map((reason) => getMissingReasonSummary(reason, reportLanguage))
                         .join(', ')}
                     </p>
+                  ) : null}
+                  {missingReasonChips.length ? (
+                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px] leading-5">
+                      {missingReasonChips.map((chip) => (
+                        <span key={chip} className="home-accent-chip max-w-full px-2 py-0.5 text-muted-text">
+                          {chip}
+                        </span>
+                      ))}
+                    </div>
                   ) : null}
                 </div>
               );
